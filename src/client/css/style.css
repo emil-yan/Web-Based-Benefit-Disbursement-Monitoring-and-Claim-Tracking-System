@@ -1,0 +1,30 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+body { background: #f3f5f9; color: #1f2937; min-height: 100vh; }
+
+/* Login Page */
+.login-wrapper { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem; }
+.login-card { background: #fff; padding: 2.25rem; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); width: 100%; max-width: 400px; }
+.login-card h1 { font-size: 1.35rem; color: #1e3a8a; margin-bottom: 0.35rem; }
+.login-card p.subtitle { font-size: 0.875rem; color: #6b7280; margin-bottom: 1.5rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+.form-group input { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; }
+.btn-primary { width: 100%; padding: 0.7rem; background: #1e3a8a; color: #fff; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.btn-primary:hover { background: #1d4ed8; }
+.error-banner { display: none; background: #fee2e2; color: #991b1b; padding: 0.65rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1rem; }
+
+/* Dashboard Layout */
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 250px; background: #1e3a8a; color: #fff; display: flex; flex-direction: column; padding: 1.5rem 1rem; }
+.sidebar h2 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+.sidebar .brgy-tag { font-size: 0.75rem; color: #93c5fd; margin-bottom: 1.75rem; }
+.nav-links { list-style: none; flex: 1; }
+.nav-links li { margin-bottom: 0.4rem; }
+.nav-links a { display: block; color: #e5e7eb; text-decoration: none; padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.9rem; }
+.nav-links a:hover, .nav-links a.active { background: #1d4ed8; color: #fff; font-weight: 600; }
+.main-area { flex: 1; display: flex; flex-direction: column; }
+.topbar { background: #fff; padding: 1rem 1.75rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+.role-badge { background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem; }
+.btn-logout { background: #ef4444; color: #fff; border: none; padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
+.workspace { padding: 1.75rem; }
+.card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
