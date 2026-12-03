@@ -14,7 +14,7 @@ document.getElementById('welcome-heading').textContent = `Welcome, ${user.full_n
 const ROLE_MENUS = {
   SYS_ADMIN: [
     { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
-    { label: 'Senior Citizen Masterlist', href: '#' },
+    { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: '#' },
     { label: 'Claim Verification & Release', href: '#' },
     { label: 'Reports & Audit Logs', href: '#' },
@@ -22,13 +22,13 @@ const ROLE_MENUS = {
   ],
   ASSOC_OFFICER: [
     { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
-    { label: 'Senior Citizen Masterlist', href: '#' },
+    { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: '#' },
     { label: 'Disbursement Reports', href: '#' }
   ],
   BRGY_OFFICER: [
     { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
-    { label: 'Senior Citizen Masterlist', href: '#' },
+    { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Claim Verification & Release', href: '#' }
   ]
 };
