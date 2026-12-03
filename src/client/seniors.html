@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Senior Citizen Management | Benefit Disbursement System</title>
+  <link rel="stylesheet" href="seniors.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Senior Citizen Registry & Masterlist</h1>
+      <p class="subtitle">Barangay Sampaloc 2 — Benefit Disbursement & Claim Tracking</p>
+    </div>
+    <div id="auth-status" class="auth-box">
+      <span id="staff-info">Not logged in</span>
+      <button id="quick-login-btn" type="button" class="btn btn-secondary">Quick Staff Login</button>
+      <button id="logout-btn" type="button" class="btn btn-danger hidden">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Registration Form -->
+    <section class="card form-card">
+      <h2>Register New Senior Citizen</h2>
+      <div id="form-alert" class="alert hidden"></div>
+
+      <form id="senior-form">
+        <div class="form-group">
+          <label for="osca_id">OSCA ID *</label>
+          <input type="text" id="osca_id" name="osca_id" placeholder="e.g., OSCA-2026-0001" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="first_name">First Name *</label>
+            <input type="text" id="first_name" name="first_name" placeholder="Juan" required />
+          </div>
+          <div class="form-group">
+            <label for="middle_name">Middle Name</label>
+            <input type="text" id="middle_name" name="middle_name" placeholder="Dela" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="last_name">Last Name *</label>
+            <input type="text" id="last_name" name="last_name" placeholder="Cruz" required />
+          </div>
+          <div class="form-group">
+            <label for="birthdate">Birthdate *</label>
+            <input type="date" id="birthdate" name="birthdate" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="purok_zone">Purok / Zone *</label>
+            <input type="text" id="purok_zone" name="purok_zone" placeholder="e.g., Purok 1" required />
+          </div>
+          <div class="form-group">
+            <label for="contact_number">Contact Number</label>
+            <input type="text" id="contact_number" name="contact_number" placeholder="09171234567" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">Register Senior Citizen</button>
+      </form>
+    </section>
+
+    <!-- Right Column: Searchable Masterlist -->
+    <section class="card list-card">
+      <div class="list-header">
+        <h2>Senior Citizen Masterlist</h2>
+        <div class="search-wrapper">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search by OSCA ID, First Name, or Last Name..."
+          />
+          <button id="refresh-btn" type="button" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+
+      <div id="list-alert" class="alert hidden"></div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>OSCA ID</th>
+              <th>Full Name</th>
+              <th>Birthdate</th>
+              <th>Purok / Zone</th>
+              <th>Contact No.</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="seniors-tbody">
+            <tr>
+              <td colspan="6" class="empty-state">Log in to load senior citizen records.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="seniors.js"></script>
+</body>
+</html>
