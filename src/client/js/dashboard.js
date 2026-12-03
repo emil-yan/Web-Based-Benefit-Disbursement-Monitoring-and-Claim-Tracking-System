@@ -1,0 +1,55 @@
+const token = localStorage.getItem('token');
+const userRaw = localStorage.getItem('user');
+
+if (!token || !userRaw) {
+  window.location.href = 'login.html';
+}
+
+const user = JSON.parse(userRaw);
+
+document.getElementById('staff-name').textContent = user.full_name;
+document.getElementById('staff-role').textContent = user.role;
+document.getElementById('welcome-heading').textContent = `Welcome, ${user.full_name}`;
+
+const ROLE_MENUS = {
+  SYS_ADMIN: [
+    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
+    { label: 'Senior Citizen Masterlist', href: '#' },
+    { label: 'Benefit Programs & Payouts', href: '#' },
+    { label: 'Claim Verification & Release', href: '#' },
+    { label: 'Reports & Audit Logs', href: '#' },
+    { label: 'Staff User Management', href: '#' }
+  ],
+  ASSOC_OFFICER: [
+    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
+    { label: 'Senior Citizen Masterlist', href: '#' },
+    { label: 'Benefit Programs & Payouts', href: '#' },
+    { label: 'Disbursement Reports', href: '#' }
+  ],
+  BRGY_OFFICER: [
+    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
+    { label: 'Senior Citizen Masterlist', href: '#' },
+    { label: 'Claim Verification & Release', href: '#' }
+  ]
+};
+
+const ROLE_DESCRIPTIONS = {
+  SYS_ADMIN: 'Full system access: manage staff accounts, benefit cycles, masterlist records, and audit logs.',
+  ASSOC_OFFICER: 'Association access: manage senior citizen masterlist, benefit schedules, and payout reports.',
+  BRGY_OFFICER: 'Barangay access: encode senior citizen records and verify/release benefit claims.'
+};
+
+const navList = document.getElementById('nav-links');
+(ROLE_MENUS[user.role] || []).forEach((item) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<a href="${item.href}" class="${item.active ? 'active' : ''}">${item.label}</a>`;
+  navList.appendChild(li);
+});
+
+document.getElementById('role-summary').textContent = ROLE_DESCRIPTIONS[user.role] || '';
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  window.location.href = 'login.html';
+});
