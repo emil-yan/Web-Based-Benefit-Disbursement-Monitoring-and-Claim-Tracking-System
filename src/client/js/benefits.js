@@ -1,55 +1,7 @@
-const API_BASE = 'http://localhost:5000/api';
-const SENIORS_PAGE = 'seniors.html'; // Update if Kyle used a different filename
-
-const token = localStorage.getItem('token');
-const userRaw = localStorage.getItem('user');
-
-if (!token || !userRaw) {
-  window.location.href = 'login.html';
-}
-
-const user = JSON.parse(userRaw);
-document.getElementById('staff-name').textContent = user.full_name;
-document.getElementById('staff-role').textContent = user.role;
-
-const ROLE_MENUS = {
-  SYS_ADMIN: [
-    { label: 'Dashboard Overview', href: 'dashboard.html' },
-    { label: 'Senior Citizen Masterlist', href: SENIORS_PAGE },
-    { label: 'Benefit Programs & Payouts', href: 'benefits.html', active: true },
-    { label: 'Claim Verification & Release', href: '#' },
-    { label: 'Reports & Audit Logs', href: '#' },
-    { label: 'Staff User Management', href: '#' }
-  ],
-  ASSOC_OFFICER: [
-    { label: 'Dashboard Overview', href: 'dashboard.html' },
-    { label: 'Senior Citizen Masterlist', href: SENIORS_PAGE },
-    { label: 'Benefit Programs & Payouts', href: 'benefits.html', active: true },
-    { label: 'Disbursement Reports', href: '#' }
-  ],
-  BRGY_OFFICER: [
-    { label: 'Dashboard Overview', href: 'dashboard.html' },
-    { label: 'Senior Citizen Masterlist', href: SENIORS_PAGE },
-    { label: 'Benefit Programs & Payouts', href: 'benefits.html', active: true },
-    { label: 'Claim Verification & Release', href: '#' }
-  ]
-};
-
-const navList = document.getElementById('nav-links');
-(ROLE_MENUS[user.role] || []).forEach((item) => {
-  const li = document.createElement('li');
-  li.innerHTML = `<a href="${item.href}" class="${item.active ? 'active' : ''}">${item.label}</a>`;
-  navList.appendChild(li);
-});
-
-document.getElementById('logout-btn').addEventListener('click', () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('user');
-  window.location.href = 'login.html';
-});
+const BENEFITS_API = 'http://localhost:5000/api';
 
 // Enforce RBAC: only SYS_ADMIN and ASSOC_OFFICER can create cycles
-if (user.role === 'SYS_ADMIN' || user.role === 'ASSOC_OFFICER') {
+if (user && (user.role === 'SYS_ADMIN' || user.role === 'ASSOC_OFFICER')) {
   document.getElementById('create-cycle-card').style.display = 'block';
 }
 
@@ -80,23 +32,23 @@ let usingFallback = false;
 
 async function fetchBenefits() {
   try {
-    const res = await fetch(`${API_BASE}/benefits`, {
+    const res = await fetch(`${BENEFITS_API}/benefits`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (res.ok) {
       const programs = await res.json();
       usingFallback = false;
-      renderTable(programs);
+      renderBenefitsTable(programs);
       return;
     }
   } catch (_) {}
 
   usingFallback = true;
   document.getElementById('fallback-notice').style.display = 'block';
-  renderTable(fallbackCycles);
+  renderBenefitsTable(fallbackCycles);
 }
 
-function renderTable(programs) {
+function renderBenefitsTable(programs) {
   const tbody = document.getElementById('benefits-tbody');
   if (!programs.length) {
     tbody.innerHTML = '<tr><td colspan="6">No benefit cycles created yet.</td></tr>';
@@ -133,7 +85,7 @@ document.getElementById('benefit-form').addEventListener('submit', async (e) => 
 
   if (!usingFallback) {
     try {
-      const res = await fetch(`${API_BASE}/benefits`, {
+      const res = await fetch(`${BENEFITS_API}/benefits`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -151,7 +103,6 @@ document.getElementById('benefit-form').addEventListener('submit', async (e) => 
     } catch (_) {}
   }
 
-  // Preview mode fallback creation
   fallbackCycles.unshift({
     program_id: fallbackCycles.length + 1,
     ...payload,
@@ -162,7 +113,7 @@ document.getElementById('benefit-form').addEventListener('submit', async (e) => 
   banner.textContent = `Preview Mode: Added "${payload.title}" to cycle table.`;
   banner.style.display = 'block';
   e.target.reset();
-  renderTable(fallbackCycles);
+  renderBenefitsTable(fallbackCycles);
 });
 
 fetchBenefits();
