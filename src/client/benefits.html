@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benefit Programs | Benefit Disbursement System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Senior Benefits</h2>
+      <p class="brgy-tag">Barangay Sampaloc II</p>
+      <ul id="nav-links" class="nav-links"></ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <strong id="staff-name">Loading...</strong>
+          <span id="staff-role" class="role-badge"></span>
+        </div>
+        <button id="logout-btn" class="btn-logout">Logout</button>
+      </header>
+
+      <main class="workspace">
+        <div id="fallback-notice" class="notice-banner">
+          Preview Mode: Using local session cycles until Week 6 /api/benefits routes are merged.
+        </div>
+        <div id="status-banner" class="success-banner"></div>
+
+        <!-- Role-gated creation form: visible only to SYS_ADMIN and ASSOC_OFFICER -->
+        <div id="create-cycle-card" class="card" style="margin-bottom: 1.5rem; display: none;">
+          <h3 style="margin-bottom: 1rem; color: #1e3a8a;">Create New Benefit Payout Cycle</h3>
+          <form id="benefit-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="title">Program / Cycle Title</label>
+                <input type="text" id="title" placeholder="e.g. December Birthday Cash Gift" required />
+              </div>
+              <div class="form-group">
+                <label for="amount">Cash Amount per Senior (PHP)</label>
+                <input type="number" id="amount" min="1" step="0.01" placeholder="1500.00" required />
+              </div>
+              <div class="form-group">
+                <label for="payout_date">Scheduled Payout Date</label>
+                <input type="date" id="payout_date" required />
+              </div>
+              <div class="form-group">
+                <label for="description">Description / Eligibility Notes</label>
+                <input type="text" id="description" placeholder="Quarterly stipend for Sampaloc II seniors" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" style="max-width: 260px; margin-top: 0.5rem;">
+              Launch Payout Cycle
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h3 style="color: #1e3a8a;">Benefit Programs & Disbursement Cycles</h3>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Program Title</th>
+                  <th>Description</th>
+                  <th>Amount</th>
+                  <th>Payout Date</th>
+                  <th>Progress</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="benefits-tbody">
+                <tr><td colspan="6">Loading benefit cycles...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/dashboard.js"></script>
+  <script src="js/benefits.js"></script>
+</body>
+</html>

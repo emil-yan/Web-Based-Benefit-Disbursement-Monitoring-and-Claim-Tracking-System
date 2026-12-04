@@ -22,9 +22,45 @@
         <button id="logout-btn" class="btn-logout">Logout</button>
       </header>
       <main id="workspace" class="workspace">
+        <div id="fallback-notice" class="notice-banner">
+          Preview Mode: Showing sample benefit cycle metrics until Week 6 backend endpoints are merged.
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Registered Seniors</div>
+            <div id="kpi-seniors" class="kpi-value">--</div>
+            <div class="kpi-sub">Active in Barangay Sampaloc II</div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-label">Active Payout Cycle</div>
+            <div id="kpi-program" class="kpi-value" style="font-size: 1.15rem;">--</div>
+            <div id="kpi-program-sub" class="kpi-sub">Loading schedule...</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Benefits Claimed</div>
+            <div id="kpi-claimed" class="kpi-value">--</div>
+            <div id="kpi-claimed-pct" class="kpi-sub">0% disbursed</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-label">Unclaimed / Pending</div>
+            <div id="kpi-unclaimed" class="kpi-value">--</div>
+            <div class="kpi-sub">Awaiting payout release</div>
+          </div>
+        </div>
+
         <div class="card">
           <h3 id="welcome-heading">Welcome</h3>
-          <p id="role-summary" style="margin-top: 0.5rem; color: #4b5563;"></p>
+          <p id="role-summary" style="margin-top: 0.4rem; color: #4b5563;"></p>
+          <div style="margin-top: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600;">
+              <span>Active Cycle Disbursement Progress</span>
+              <span id="progress-label">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
         </div>
       </main>
     </div>
