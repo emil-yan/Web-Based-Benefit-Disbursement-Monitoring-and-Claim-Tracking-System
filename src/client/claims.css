@@ -1,0 +1,252 @@
+.claims-grid {
+  display: grid;
+  grid-template-columns: 390px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.claims-grid .subtext {
+  font-size: 0.875rem;
+  color: #4b5563;
+  margin-top: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.claims-grid .lookup-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.claims-grid .lookup-row input[type="text"] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.claims-grid .lookup-row .btn-primary {
+  width: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.claims-grid label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+  margin-top: 0.75rem;
+}
+
+.claims-grid input[type="text"],
+.claims-grid input[type="number"],
+.claims-grid select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  margin-top: 0.25rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background: #fff;
+}
+
+.claims-grid .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.claims-grid .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  margin-top: 0.85rem;
+  cursor: pointer;
+}
+
+.claims-grid .checkbox-row input {
+  width: auto;
+  margin: 0;
+}
+
+.claims-grid .btn-primary,
+.claims-grid .btn-success,
+.claims-grid .btn-secondary {
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+.claims-grid .btn-primary {
+  background: #1e40af;
+  color: #fff;
+}
+
+.claims-grid .btn-success {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.65rem;
+  background: #047857;
+  color: #fff;
+}
+
+.claims-grid .btn-secondary {
+  width: auto;
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.claims-grid .profile-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.claims-grid .profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.claims-grid .prof-meta {
+  font-size: 0.8rem;
+  color: #475569;
+  margin-top: 0.15rem;
+}
+
+.claims-grid .prof-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: #334155;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.claims-grid .prof-history {
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+.claims-grid .list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.claims-grid .search-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.claims-grid .search-controls select,
+.claims-grid .search-controls input {
+  width: auto;
+  margin-top: 0;
+}
+
+.claims-grid .table-wrapper {
+  overflow-x: auto;
+}
+
+.claims-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.claims-grid th,
+.claims-grid td {
+  text-align: left;
+  padding: 0.65rem 0.6rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.claims-grid th {
+  background: #f9fafb;
+  color: #374151;
+  font-weight: 600;
+}
+
+.claims-grid .badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.claims-grid .badge-released {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.claims-grid .badge-inactive,
+.claims-grid .badge-expired {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.claims-grid .btn-release-sm {
+  width: auto;
+  background: #047857;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.claims-grid .alert {
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.claims-grid .alert-success {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.claims-grid .alert-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.claims-grid .hidden {
+  display: none !important;
+}
+
+.claims-grid .empty-state {
+  text-align: center;
+  color: #6b7280;
+  padding: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+  .claims-grid {
+    grid-template-columns: 1fr;
+  }
+}
