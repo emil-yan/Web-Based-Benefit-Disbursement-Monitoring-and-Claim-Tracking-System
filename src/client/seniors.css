@@ -1,92 +1,50 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-}
-
-body {
-  background-color: #f3f5f9;
-  color: #1f2937;
-}
-
-.topbar {
-  background-color: #1e3a8a;
-  color: #ffffff;
-  padding: 1rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.topbar h1 {
-  font-size: 1.35rem;
-}
-
-.subtitle {
-  font-size: 0.85rem;
-  color: #dbeafe;
-}
-
-.auth-box {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.9rem;
-}
-
-.container {
-  max-width: 1320px;
-  margin: 1.75rem auto;
-  padding: 0 1.25rem;
+.seniors-grid {
   display: grid;
-  grid-template-columns: 380px 1fr;
+  grid-template-columns: 360px 1fr;
   gap: 1.5rem;
   align-items: start;
 }
 
-@media (max-width: 960px) {
-  .container {
+@media (max-width: 1100px) {
+  .seniors-grid {
     grid-template-columns: 1fr;
   }
 }
 
-.card {
+.seniors-grid .card {
   background: #ffffff;
   border-radius: 10px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-.card h2 {
+.seniors-grid .card h2 {
   font-size: 1.15rem;
   margin-bottom: 1rem;
   color: #111827;
 }
 
-.form-group {
+.seniors-grid .form-group {
   margin-bottom: 0.9rem;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.form-row {
+.seniors-grid .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
 }
 
-label {
+.seniors-grid label {
   font-size: 0.85rem;
   font-weight: 600;
   margin-bottom: 0.3rem;
   color: #374151;
 }
 
-input {
+.seniors-grid input {
   width: 100%;
   min-width: 0;
   padding: 0.55rem 0.7rem;
@@ -95,12 +53,12 @@ input {
   font-size: 0.92rem;
 }
 
-input:focus {
+.seniors-grid input:focus {
   outline: none;
   border-color: #2563eb;
 }
 
-.btn {
+.seniors-grid .btn {
   padding: 0.55rem 0.95rem;
   border: none;
   border-radius: 6px;
@@ -109,35 +67,30 @@ input:focus {
   cursor: pointer;
 }
 
-.btn-primary {
+.seniors-grid .btn-primary {
   background-color: #2563eb;
   color: #ffffff;
 }
 
-.btn-primary:hover {
+.seniors-grid .btn-primary:hover {
   background-color: #1d4ed8;
 }
 
-.btn-secondary {
+.seniors-grid .btn-secondary {
   background-color: #e5e7eb;
   color: #1f2937;
 }
 
-.btn-secondary:hover {
+.seniors-grid .btn-secondary:hover {
   background-color: #d1d5db;
 }
 
-.btn-danger {
-  background-color: #dc2626;
-  color: #ffffff;
-}
-
-.full-width {
+.seniors-grid .full-width {
   width: 100%;
   margin-top: 0.4rem;
 }
 
-.list-header {
+.seniors-grid .list-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -146,44 +99,41 @@ input:focus {
   margin-bottom: 1rem;
 }
 
-.search-wrapper {
+.seniors-grid .search-wrapper {
   display: flex;
   gap: 0.5rem;
   flex: 1;
   max-width: 420px;
 }
 
-.search-wrapper input {
-  width: 100%;
-}
-
-.table-responsive {
+.seniors-grid .table-responsive {
   overflow-x: auto;
 }
 
-table {
+.seniors-grid table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
 }
 
-th, td {
+.seniors-grid th,
+.seniors-grid td {
   padding: 0.75rem 0.65rem;
   text-align: left;
   border-bottom: 1px solid #e5e7eb;
 }
 
-th {
+.seniors-grid th {
   background-color: #f9fafb;
   font-weight: 600;
   color: #374151;
 }
 
-tbody tr:hover {
+.seniors-grid tbody tr:hover {
   background-color: #f9fafb;
 }
 
-.badge {
+.seniors-grid .badge {
   display: inline-block;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
@@ -193,31 +143,31 @@ tbody tr:hover {
   color: #166534;
 }
 
-.alert {
+.seniors-grid .alert {
   padding: 0.7rem 0.9rem;
   border-radius: 6px;
   margin-bottom: 1rem;
   font-size: 0.88rem;
 }
 
-.alert-success {
+.seniors-grid .alert-success {
   background-color: #dcfce7;
   color: #166534;
   border: 1px solid #86efac;
 }
 
-.alert-error {
+.seniors-grid .alert-error {
   background-color: #fee2e2;
   color: #991b1b;
   border: 1px solid #fca5a5;
 }
 
-.empty-state {
+.seniors-grid .empty-state {
   text-align: center;
   color: #6b7280;
   padding: 1.5rem;
 }
 
-.hidden {
+.seniors-grid .hidden {
   display: none !important;
 }

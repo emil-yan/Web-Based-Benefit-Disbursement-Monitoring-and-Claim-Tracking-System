@@ -9,11 +9,17 @@ const user = JSON.parse(userRaw);
 
 document.getElementById('staff-name').textContent = user.full_name;
 document.getElementById('staff-role').textContent = user.role;
-document.getElementById('welcome-heading').textContent = `Welcome, ${user.full_name}`;
+
+const welcomeHeading = document.getElementById('welcome-heading');
+if (welcomeHeading) {
+  welcomeHeading.textContent = `Welcome, ${user.full_name}`;
+}
+
+const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
 
 const ROLE_MENUS = {
   SYS_ADMIN: [
-    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
+    { label: 'Dashboard Overview', href: 'dashboard.html' },
     { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: '#' },
     { label: 'Claim Verification & Release', href: '#' },
@@ -21,13 +27,13 @@ const ROLE_MENUS = {
     { label: 'Staff User Management', href: '#' }
   ],
   ASSOC_OFFICER: [
-    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
+    { label: 'Dashboard Overview', href: 'dashboard.html' },
     { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: '#' },
     { label: 'Disbursement Reports', href: '#' }
   ],
   BRGY_OFFICER: [
-    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
+    { label: 'Dashboard Overview', href: 'dashboard.html' },
     { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Claim Verification & Release', href: '#' }
   ]
@@ -41,12 +47,16 @@ const ROLE_DESCRIPTIONS = {
 
 const navList = document.getElementById('nav-links');
 (ROLE_MENUS[user.role] || []).forEach((item) => {
+  const isActive = item.href === currentPage;
   const li = document.createElement('li');
-  li.innerHTML = `<a href="${item.href}" class="${item.active ? 'active' : ''}">${item.label}</a>`;
+  li.innerHTML = `<a href="${item.href}" class="${isActive ? 'active' : ''}">${item.label}</a>`;
   navList.appendChild(li);
 });
 
-document.getElementById('role-summary').textContent = ROLE_DESCRIPTIONS[user.role] || '';
+const roleSummary = document.getElementById('role-summary');
+if (roleSummary) {
+  roleSummary.textContent = ROLE_DESCRIPTIONS[user.role] || '';
+}
 
 document.getElementById('logout-btn').addEventListener('click', () => {
   localStorage.removeItem('token');
