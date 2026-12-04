@@ -1,5 +1,4 @@
-const API_BASE = 'http://localhost:5000/api';
-const SENIORS_PAGE = 'seniors.html'; // Update if Kyle used a different filename
+const DASHBOARD_API = 'http://localhost:5000/api';
 
 const token = localStorage.getItem('token');
 const userRaw = localStorage.getItem('user');
@@ -12,26 +11,32 @@ const user = JSON.parse(userRaw);
 
 document.getElementById('staff-name').textContent = user.full_name;
 document.getElementById('staff-role').textContent = user.role;
-document.getElementById('welcome-heading').textContent = `Welcome, ${user.full_name}`;
+
+const welcomeHeading = document.getElementById('welcome-heading');
+if (welcomeHeading) {
+  welcomeHeading.textContent = `Welcome, ${user.full_name}`;
+}
+
+const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
 
 const ROLE_MENUS = {
   SYS_ADMIN: [
-    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
-    { label: 'Senior Citizen Masterlist', href: SENIORS_PAGE },
+    { label: 'Dashboard Overview', href: 'dashboard.html' },
+    { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: 'benefits.html' },
     { label: 'Claim Verification & Release', href: '#' },
     { label: 'Reports & Audit Logs', href: '#' },
     { label: 'Staff User Management', href: '#' }
   ],
   ASSOC_OFFICER: [
-    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
-    { label: 'Senior Citizen Masterlist', href: SENIORS_PAGE },
+    { label: 'Dashboard Overview', href: 'dashboard.html' },
+    { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: 'benefits.html' },
     { label: 'Disbursement Reports', href: '#' }
   ],
   BRGY_OFFICER: [
-    { label: 'Dashboard Overview', href: 'dashboard.html', active: true },
-    { label: 'Senior Citizen Masterlist', href: SENIORS_PAGE },
+    { label: 'Dashboard Overview', href: 'dashboard.html' },
+    { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: 'benefits.html' },
     { label: 'Claim Verification & Release', href: '#' }
   ]
@@ -45,12 +50,16 @@ const ROLE_DESCRIPTIONS = {
 
 const navList = document.getElementById('nav-links');
 (ROLE_MENUS[user.role] || []).forEach((item) => {
+  const isActive = item.href === currentPage;
   const li = document.createElement('li');
-  li.innerHTML = `<a href="${item.href}" class="${item.active ? 'active' : ''}">${item.label}</a>`;
+  li.innerHTML = `<a href="${item.href}" class="${isActive ? 'active' : ''}">${item.label}</a>`;
   navList.appendChild(li);
 });
 
-document.getElementById('role-summary').textContent = ROLE_DESCRIPTIONS[user.role] || '';
+const roleSummary = document.getElementById('role-summary');
+if (roleSummary) {
+  roleSummary.textContent = ROLE_DESCRIPTIONS[user.role] || '';
+}
 
 document.getElementById('logout-btn').addEventListener('click', () => {
   localStorage.removeItem('token');
@@ -59,21 +68,21 @@ document.getElementById('logout-btn').addEventListener('click', () => {
 });
 
 async function loadDashboardMetrics() {
+  if (!document.getElementById('kpi-seniors')) return; // Only run on dashboard.html
+
   const headers = { Authorization: `Bearer ${token}` };
 
-  // 1. Live senior count from existing Week 5 endpoint
   let liveSeniorCount = null;
   try {
-    const seniorsRes = await fetch(`${API_BASE}/seniors`, { headers });
+    const seniorsRes = await fetch(`${DASHBOARD_API}/seniors`, { headers });
     if (seniorsRes.ok) {
       const seniors = await seniorsRes.json();
       liveSeniorCount = Array.isArray(seniors) ? seniors.length : (seniors.data?.length ?? 0);
     }
   } catch (_) {}
 
-  // 2. Week 6 benefit summary endpoint with graceful fallback
   try {
-    const res = await fetch(`${API_BASE}/benefits/summary`, { headers });
+    const res = await fetch(`${DASHBOARD_API}/benefits/summary`, { headers });
     if (res.ok) {
       const data = await res.json();
       renderKPIs(data, liveSeniorCount);
@@ -81,8 +90,9 @@ async function loadDashboardMetrics() {
     }
   } catch (_) {}
 
-  // Fallback metrics until eduardo_branch Week 6 PR merges
-  document.getElementById('fallback-notice').style.display = 'block';
+  const fallbackNotice = document.getElementById('fallback-notice');
+  if (fallbackNotice) fallbackNotice.style.display = 'block';
+
   const total = liveSeniorCount !== null ? liveSeniorCount : 142;
   const claimed = Math.round(total * 0.68);
   renderKPIs({
