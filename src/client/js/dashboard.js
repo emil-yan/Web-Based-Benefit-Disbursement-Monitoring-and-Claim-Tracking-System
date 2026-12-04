@@ -24,7 +24,7 @@ const ROLE_MENUS = {
     { label: 'Dashboard Overview', href: 'dashboard.html' },
     { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: 'benefits.html' },
-    { label: 'Claim Verification & Release', href: '#' },
+    { label: 'Claim Verification & Release', href: 'claims.html' },
     { label: 'Reports & Audit Logs', href: '#' },
     { label: 'Staff User Management', href: '#' }
   ],
@@ -38,7 +38,7 @@ const ROLE_MENUS = {
     { label: 'Dashboard Overview', href: 'dashboard.html' },
     { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: 'benefits.html' },
-    { label: 'Claim Verification & Release', href: '#' }
+    { label: 'Claim Verification & Release', href: 'claims.html' }
   ]
 };
 
