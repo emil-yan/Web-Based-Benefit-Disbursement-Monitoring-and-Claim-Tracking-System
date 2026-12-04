@@ -6,6 +6,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 const pool = require('./config/db');
 const authRoutes = require('./routes/auth');
 const seniorRoutes = require('./routes/seniors');
+const claimRoutes = require('./routes/claims');
 
 const app = express();
 app.use(cors());
@@ -22,6 +23,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/seniors', seniorRoutes);
+app.use('/api/claims', claimRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
