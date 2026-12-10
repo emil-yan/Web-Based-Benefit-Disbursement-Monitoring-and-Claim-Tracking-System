@@ -42,6 +42,27 @@ app.use('/api/claims', claimRoutes);
 app.use('/api/sms', smsRoutes);
 app.use('/api/users', userRoutes);
 
+
+// Health check endpoint for deployment & database connectivity verification
+app.get('/api/health', async (req, res) => {
+  try {
+    const dbCheck = await pool.query('SELECT NOW() AS server_time');
+    res.status(200).json({
+      status: 'OK',
+      service: 'Senior Citizen Benefit Disbursement API',
+      database: 'CONNECTED (Neon PostgreSQL)',
+      sms_gateway: process.env.SEMAPHORE_API_KEY ? 'SEMAPHORE_CONFIGURED' : 'AUDIT_LOG_FALLBACK',
+      timestamp: dbCheck.rows[0].server_time
+    });
+  } catch (err) {
+    res.status(503).json({
+      status: 'ERROR',
+      database: 'DISCONNECTED',
+      error: err.message
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Benefit Disbursement API server running on http://localhost:${PORT}`);
 });
