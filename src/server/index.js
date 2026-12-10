@@ -1,35 +1,47 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
-
 const pool = require('./config/db');
+
 const authRoutes = require('./routes/auth');
 const seniorRoutes = require('./routes/seniors');
-const claimRoutes = require('./routes/claims');
 const benefitRoutes = require('./routes/benefits');
+const claimRoutes = require('./routes/claims');
 const smsRoutes = require('./routes/sms');
+const userRoutes = require('./routes/users');
 
 const app = express();
+const PORT = process.env.PORT || 5000;
+
 app.use(cors());
 app.use(express.json());
 
+// Health Check Endpoint
 app.get('/api/health', async (req, res) => {
   try {
-    const dbCheck = await pool.query('SELECT NOW() AS server_time');
-    res.json({ status: 'OK', database: 'Connected', time: dbCheck.rows[0].server_time });
+    const result = await pool.query('SELECT NOW()');
+    res.json({
+      status: 'OK',
+      database: 'Connected',
+      timestamp: result.rows[0].now
+    });
   } catch (err) {
-    res.status(500).json({ status: 'ERROR', database: err.message });
+    res.status(500).json({
+      status: 'ERROR',
+      database: 'Disconnected',
+      error: err.message
+    });
   }
 });
 
+// API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/seniors', seniorRoutes);
-app.use('/api/claims', claimRoutes);
 app.use('/api/benefits', benefitRoutes);
+app.use('/api/claims', claimRoutes);
 app.use('/api/sms', smsRoutes);
+app.use('/api/users', userRoutes);
 
-const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Benefit Disbursement API server running on http://localhost:${PORT}`);
 });

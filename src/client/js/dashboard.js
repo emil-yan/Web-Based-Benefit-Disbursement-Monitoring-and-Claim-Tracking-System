@@ -25,14 +25,14 @@ const ROLE_MENUS = {
     { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: 'benefits.html' },
     { label: 'Claim Verification & Release', href: 'claims.html' },
-    { label: 'Reports & Audit Logs', href: '#' },
-    { label: 'Staff User Management', href: '#' }
+    { label: 'Reports & Audit Logs', href: 'reports.html' },
+    { label: 'Staff User Management', href: 'users.html' }
   ],
   ASSOC_OFFICER: [
     { label: 'Dashboard Overview', href: 'dashboard.html' },
     { label: 'Senior Citizen Masterlist', href: 'seniors.html' },
     { label: 'Benefit Programs & Payouts', href: 'benefits.html' },
-    { label: 'Disbursement Reports', href: '#' }
+    { label: 'Disbursement Reports', href: 'reports.html' }
   ],
   BRGY_OFFICER: [
     { label: 'Dashboard Overview', href: 'dashboard.html' },
