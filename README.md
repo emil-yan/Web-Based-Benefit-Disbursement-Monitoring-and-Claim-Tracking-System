@@ -69,3 +69,86 @@ Web-Based-Benefit-Disbursement-Monitoring-and-Claim-Tracking-System/
 ├── .gitignore                     # Excludes node_modules and sensitive .env files
 ├── LICENSE                        # Repository license
 └── README.md                      # System documentation & setup guide
+```
+
+---
+
+## Local Setup & Startup Guide
+
+### Prerequisites
+* **Node.js** (v18 or higher) and **npm**
+* **VS Code** with the **Live Server** extension (`ritwickdey.LiveServer`)
+* A **Neon PostgreSQL** cloud database instance (and optional **Semaphore API v4** key for live SMS delivery)
+
+### Step 1: Clone the Repository & Install Backend Dependencies
+```bash
+git clone [https://github.com/emil-yan/Web-Based-Benefit-Disbursement-Monitoring-and-Claim-Tracking-System.git](https://github.com/emil-yan/Web-Based-Benefit-Disbursement-Monitoring-and-Claim-Tracking-System.git)
+cd Web-Based-Benefit-Disbursement-Monitoring-and-Claim-Tracking-System/src/server
+npm install
+```
+
+### Step 2: Configure Environment Variables
+1. Navigate back to the **repository root** (`Web-Based-Benefit-Disbursement-Monitoring-and-Claim-Tracking-System/`).
+2. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+3. Fill in your environment values inside `.env`:
+   ```env
+   PORT=5000
+   DATABASE_URL=postgresql://<user>:<password>@<neon-host>/neondb?sslmode=require
+   JWT_SECRET=<your_jwt_secret>
+   AES_SECRET_KEY=<your_32_character_encryption_key>
+   SEMAPHORE_API_KEY=<your_semaphore_api_key>
+   SEMAPHORE_SENDER_NAME=SEMAPHORE
+   ```
+
+### Step 3: Initialize the Neon PostgreSQL Schema (First-Time Setup)
+1. Open your **Neon Console SQL Editor**.
+2. Copy and run the contents of `database/schema.sql` to create the relational tables (`users`, `senior_citizens`, `benefits`, `claims`, `sms_and_audit_logs`, `authorized_representatives`, `alert_configs`, `announcements`) and custom enum types.
+
+### Step 4: Start the Express API Server
+From `src/server/`, launch the backend server on port `5000`:
+```bash
+cd src/server
+node index.js
+```
+* Confirm the terminal outputs `Benefit Disbursement API server running on http://localhost:5000`.
+* Verify database and service readiness by visiting `http://localhost:5000/api/health` (`HTTP 200 OK`).
+
+### Step 5: Launch the Frontend via VS Code Live Server
+1. Open the repository folder in **VS Code**.
+2. Right-click `src/client/login.html` in the Explorer sidebar and select **Open with Live Server**.
+3. Access the portal in your browser at `http://127.0.0.1:5500/src/client/login.html` and sign in using one of the seeded staff accounts below.
+
+---
+
+## Role-Based Access Control (RBAC) & Seeded Accounts
+
+| Username | System Role | Permitted Modules & Operations |
+| :--- | :--- | :--- |
+| `admin_sampaloc2` | `SYS_ADMIN` | Full access: Senior Masterlist, Payout Cycles, Claim Verification/Release, Disbursement Reports, System Audit & SMS Logs, and Staff User Management |
+| `assoc_officer1` | `ASSOC_OFFICER` | Register/search seniors, create Benefit Payout Cycles, view/export Disbursement Reports (Audit Logs & Staff Management restricted) |
+| `brgy_officer1` | `BRGY_OFFICER` | Register/search seniors, view Benefit Schedules, verify OSCA IDs and release eligible claims (Cycle creation, Reports & User Management restricted) |
+
+---
+
+## Key REST API Endpoints
+
+| Method | Endpoint | Access Roles | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Verifies Express runtime, Neon PostgreSQL SSL connection, and Semaphore config |
+| `POST` | `/api/auth/login` | Public | Authenticates staff credentials (`bcryptjs`) and issues signed 8-hour JWT |
+| `GET` / `POST` | `/api/seniors` | All Staff | Lists/searches seniors and registers new profiles with AES-256-CBC birthdates |
+| `GET` / `POST` | `/api/benefits` | All (`GET`), Admin/Assoc (`POST`) | Lists payout cycles or creates a cycle and auto-generates eligible senior claims |
+| `GET` | `/api/benefits/summary` | All Staff | Aggregates total active seniors, active cycle info, and claimed vs. pending counts |
+| `GET` / `PATCH` | `/api/claims` | All (`GET`), Brgy/Admin (`PATCH`) | Verifies senior eligibility, blocks duplicate payouts (`409`), and marks claims `RELEASED` |
+| `GET` / `POST` | `/api/sms/*` | Admin/Assoc (`audit-logs`), All (`send`) | Dispatches Semaphore SMS / RA 11982 alerts and retrieves `sms_and_audit_logs` |
+| `GET` / `POST` / `PATCH` | `/api/users` | `SYS_ADMIN` | Lists staff accounts, registers new officers, and toggles `ACTIVE` / `INACTIVE` status |
+
+---
+
+## Development Team (Group 3)
+* **Eser, Lucky Christian Z.** (`eser_branch`) — Project Manager, Documentation & Frontend UI/UX Helper
+* **Eduardo, Steven Raj G.** (`eduardo_branch`) — Backend Architecture, Security & Deployment Lead
+* **Patawaran, Kyle Jose N.** (`patawaran_branch`) — Frontend UI/UX Lead, QA & Test Matrix Lead
