@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports & Audit Logs | Benefit Disbursement System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Senior Benefits</h2>
+      <p class="brgy-tag">Barangay Sampaloc II</p>
+      <ul id="nav-links" class="nav-links"></ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <strong id="staff-name">Loading...</strong>
+          <span id="staff-role" class="role-badge"></span>
+        </div>
+        <button id="logout-btn" class="btn-logout">Logout</button>
+      </header>
+
+      <main class="workspace">
+        <!-- Print-Only Official Header -->
+        <div class="print-only print-header">
+          <h2>BARANGAY SAMPALOC II — CITY OF DASMARIÑAS, CAVITE</h2>
+          <p>Office of the Senior Citizens Affairs (OSCA) • Benefit Disbursement Liquidation Report</p>
+          <p id="print-timestamp" class="print-meta"></p>
+        </div>
+
+        <div id="reports-notice" class="notice-banner" style="display: none;"></div>
+
+        <!-- Top Action Bar -->
+        <div class="card no-print" style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 id="reports-heading" style="color: #1e3a8a; margin: 0;">Reports & Audit Logs</h2>
+            <p style="color: #64748b; font-size: 0.9rem; margin: 0.25rem 0 0;">
+              Disbursement liquidation summaries, claim tracking export, and SMS/audit trails
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.65rem;">
+            <button id="export-csv-btn" type="button" class="btn-secondary">Export CSV</button>
+            <button id="print-report-btn" type="button" class="btn-primary" style="width: auto;">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <!-- View Switcher Tabs (Audit tab hidden automatically for ASSOC_OFFICER) -->
+        <div class="report-tabs no-print">
+          <button type="button" class="tab-btn active" data-tab="disbursements">Disbursement Summary</button>
+          <button type="button" id="audit-tab-btn" class="tab-btn" data-tab="audit">System Audit & SMS Logs</button>
+        </div>
+
+        <!-- TAB 1: DISBURSEMENT SUMMARY -->
+        <section id="tab-disbursements">
+          <!-- Filters -->
+          <div class="card no-print" style="margin-bottom: 1.25rem;">
+            <div class="filter-grid">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="filter-benefit">Benefit Program</label>
+                <select id="filter-benefit">
+                  <option value="">All Benefit Programs</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="filter-stage">Claim Stage</label>
+                <select id="filter-stage">
+                  <option value="">All Stages</option>
+                  <option value="RELEASED">RELEASED</option>
+                  <option value="READY_FOR_RELEASE">READY_FOR_RELEASE</option>
+                  <option value="VERIFIED">VERIFIED</option>
+                  <option value="IDENTIFIED">IDENTIFIED</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="filter-search">Search OSCA ID or Senior</label>
+                <input type="text" id="filter-search" placeholder="e.g. OSCA-2026-0001" />
+              </div>
+              <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                <button id="apply-filters-btn" type="button" class="btn-primary">Filter</button>
+                <button id="reset-filters-btn" type="button" class="btn-secondary">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="report-kpi-grid" style="margin-bottom: 1.25rem;">
+            <div class="card" style="border-left: 4px solid #1e3a8a;">
+              <span class="kpi-label">TOTAL RECORDS</span>
+              <div id="rep-total-records" class="kpi-number">0</div>
+            </div>
+            <div class="card" style="border-left: 4px solid #16a34a;">
+              <span class="kpi-label">RELEASED CLAIMS</span>
+              <div id="rep-released-count" class="kpi-number">0</div>
+            </div>
+            <div class="card" style="border-left: 4px solid #f59e0b;">
+              <span class="kpi-label">PENDING / READY</span>
+              <div id="rep-pending-count" class="kpi-number">0</div>
+            </div>
+            <div class="card" style="border-left: 4px solid #7c3aed;">
+              <span class="kpi-label">TOTAL DISBURSED</span>
+              <div id="rep-total-amount" class="kpi-number">₱0.00</div>
+            </div>
+          </div>
+
+          <!-- Disbursement Liquidation Table -->
+          <div class="card">
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 style="color: #1e3a8a;">Disbursement Liquidation Table</h3>
+              <span id="disbursement-count" style="font-size: 0.85rem; color: #64748b;">0 entries</span>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>OSCA ID</th>
+                    <th>Senior Citizen</th>
+                    <th>Benefit Program</th>
+                    <th>Year</th>
+                    <th>Amount</th>
+                    <th>Stage</th>
+                    <th>Release / Expiry Date</th>
+                  </tr>
+                </thead>
+                <tbody id="disbursement-tbody">
+                  <tr><td colspan="7">Loading disbursement records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SYSTEM AUDIT & SMS LOGS (SYS_ADMIN ONLY) -->
+        <section id="tab-audit" style="display: none;">
+          <div class="card no-print" style="margin-bottom: 1.25rem;">
+            <div class="filter-grid">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="audit-category">Event Category</label>
+                <select id="audit-category">
+                  <option value="">All Events</option>
+                  <option value="CLAIM">Claim Releases</option>
+                  <option value="SMS">SMS & RA 11982 Alerts</option>
+                  <option value="BENEFIT">Benefit Cycles</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="audit-search">Search Logs</label>
+                <input type="text" id="audit-search" placeholder="Search OSCA ID, officer, or SMS text..." />
+              </div>
+              <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                <button id="refresh-audit-btn" type="button" class="btn-primary">Refresh Logs</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 style="color: #1e3a8a;">System Audit & SMS Notification Log</h3>
+              <span id="audit-count" style="font-size: 0.85rem; color: #64748b;">0 logs</span>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Action / Event</th>
+                    <th>Actor / Recipient</th>
+                    <th>Details / SMS Message</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody">
+                  <tr><td colspan="5">Loading audit and SMS logs...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/dashboard.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>
