@@ -286,5 +286,94 @@ router.patch(
     }
   }
 );
+// 6. PATCH /api/claims/:id/release - Verify eligibility and record claim release timestamp & officer ID
+router.patch(
+  '/:id/release',
+  authenticateToken,
+  authorizeRoles('BRGY_OFFICER', 'SYS_ADMIN'),
+  async (req, res) => {
+    const { id } = req.params;
+    const { release_venue } = req.body || {};
 
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const claimRes = await client.query(
+        `SELECT c.claim_id, c.senior_id, c.status, c.expiration_date, c.milestone_year,
+                s.osca_id, s.first_name, s.last_name, s.birthdate_encrypted, s.status AS senior_status,
+                b.benefit_name, b.milestone_age
+         FROM claims c
+         JOIN senior_citizens s ON c.senior_id = s.senior_id
+         JOIN benefit_types b ON c.benefit_id = b.benefit_id
+         WHERE c.claim_id = $1
+         FOR UPDATE`,
+        [id]
+      );
+
+      if (claimRes.rows.length === 0) {
+        await client.query('ROLLBACK');
+        return res.status(404).json({ error: 'Claim record not found.' });
+      }
+
+      const claim = claimRes.rows[0];
+
+      if (claim.senior_status !== 'ACTIVE') {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ error: 'Ineligible claim: Senior citizen status is INACTIVE.' });
+      }
+
+      if (claim.status === 'RELEASED') {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'Duplicate release blocked: Claim has already been RELEASED.' });
+      }
+
+      if (claim.status === 'EXPIRED' || (claim.expiration_date && new Date(claim.expiration_date) < new Date())) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ error: 'Ineligible claim: 1-year claim validity window has EXPIRED.' });
+      }
+
+      const seniorAge = calculateAge(decrypt(claim.birthdate_encrypted));
+      if (claim.milestone_age && seniorAge !== null && seniorAge < claim.milestone_age) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({
+          error: `Ineligible for ${claim.benefit_name}: Senior is ${seniorAge} years old (requires age ${claim.milestone_age}+).`
+        });
+      }
+
+      const updateRes = await client.query(
+        `UPDATE claims
+         SET status = 'RELEASED'::claim_status,
+             released_at = CURRENT_TIMESTAMP,
+             updated_by = $1,
+             release_venue = COALESCE($2, release_venue, 'Barangay Sampaloc II Hall')
+         WHERE claim_id = $3
+         RETURNING claim_id, senior_id, benefit_id, milestone_year, status, released_at, updated_by AS released_by, release_venue`,
+        [req.user.user_id, release_venue || null, id]
+      );
+
+      await client.query(
+        `INSERT INTO sms_and_audit_logs (user_id, senior_id, claim_id, action_type, details)
+         VALUES ($1, $2, $3, 'CLAIM_RELEASED', $4)`,
+        [
+          req.user.user_id,
+          claim.senior_id,
+          claim.claim_id,
+          `Claim #${claim.claim_id} (${claim.benefit_name}) RELEASED to ${claim.osca_id} (${claim.first_name} ${claim.last_name}) by Officer ID #${req.user.user_id}`
+        ]
+      );
+
+      await client.query('COMMIT');
+      res.json({
+        message: 'Benefit claim verified and marked as RELEASED.',
+        claim: updateRes.rows[0]
+      });
+    } catch (err) {
+      await client.query('ROLLBACK');
+      res.status(500).json({ error: 'Failed to release benefit claim', details: err.message });
+    } finally {
+      client.release();
+    }
+  }
+);
 module.exports = router;
