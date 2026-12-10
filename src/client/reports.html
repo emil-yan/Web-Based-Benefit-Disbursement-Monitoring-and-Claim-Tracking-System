@@ -134,14 +134,50 @@
 
         <!-- TAB 2: SYSTEM AUDIT & SMS LOGS (SYS_ADMIN ONLY) -->
         <section id="tab-audit" style="display: none;">
+          <!-- Dispatch / Test SMS or RA 11982 Milestone Alert -->
+          <div class="card no-print" style="margin-bottom: 1.25rem;">
+            <h3 style="color: #1e3a8a; margin-bottom: 0.75rem;">Dispatch SMS / RA 11982 Milestone Alert</h3>
+            <form id="sms-dispatch-form">
+              <div class="filter-grid">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="sms-senior-select">Target Senior Citizen</label>
+                  <select id="sms-senior-select" required>
+                    <option value="">-- Select Senior Citizen --</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="sms-category-select">Alert Category</label>
+                  <select id="sms-category-select">
+                    <option value="MILESTONE_ALERT">RA 11982 Milestone Birthday Alert</option>
+                    <option value="PAYOUT_NOTICE">Benefit Payout Schedule Alert</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="sms-message-input">SMS Message</label>
+                  <input
+                    type="text"
+                    id="sms-message-input"
+                    value="OSCA Sampaloc II: Reminder regarding your Senior Citizen cash benefit schedule. Please bring your OSCA ID."
+                    required
+                  />
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                  <button type="submit" class="btn-primary">Send SMS Alert</button>
+                </div>
+              </div>
+            </form>
+            <div id="sms-send-feedback" style="margin-top: 0.75rem; font-size: 0.9rem; display: none;"></div>
+          </div>
+
+          <!-- Audit Log Filter Bar -->
           <div class="card no-print" style="margin-bottom: 1.25rem;">
             <div class="filter-grid">
               <div class="form-group" style="margin-bottom: 0;">
                 <label for="audit-category">Event Category</label>
                 <select id="audit-category">
                   <option value="">All Events</option>
-                  <option value="CLAIM">Claim Releases</option>
                   <option value="SMS">SMS & RA 11982 Alerts</option>
+                  <option value="CLAIM">Claim Releases</option>
                   <option value="BENEFIT">Benefit Cycles</option>
                 </select>
               </div>
@@ -155,6 +191,7 @@
             </div>
           </div>
 
+          <!-- Audit & SMS Table -->
           <div class="card">
             <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
               <h3 style="color: #1e3a8a;">System Audit & SMS Notification Log</h3>
@@ -166,7 +203,7 @@
                   <tr>
                     <th>Timestamp</th>
                     <th>Action / Event</th>
-                    <th>Actor / Recipient</th>
+                    <th>Actor / Senior</th>
                     <th>Details / SMS Message</th>
                     <th>Status</th>
                   </tr>

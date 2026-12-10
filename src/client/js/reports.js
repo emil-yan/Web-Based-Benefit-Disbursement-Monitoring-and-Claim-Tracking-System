@@ -1,7 +1,8 @@
 const REPORTS_API = 'http://localhost:5000/api';
 
 let disbursementRows = [];
-let auditRows = [];
+let allAuditRows = [];
+let filteredAuditRows = [];
 let currentTab = 'disbursements';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -13,13 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // BRGY_OFFICER does not have access to Reports
   if (user.role === 'BRGY_OFFICER') {
     window.location.href = 'dashboard.html';
     return;
   }
 
-  // ASSOC_OFFICER sees Disbursement Reports only (hide System Audit & SMS Logs)
   if (user.role === 'ASSOC_OFFICER') {
     const auditBtn = document.getElementById('audit-tab-btn');
     const heading = document.getElementById('reports-heading');
@@ -33,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchDisbursements(token);
 
   if (user.role === 'SYS_ADMIN') {
+    populateSeniorDropdown(token);
     fetchAuditLogs(token);
   }
 });
@@ -42,17 +42,6 @@ function getAuthHeaders(token) {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${token}`
   };
-}
-
-function setNotice(text) {
-  const banner = document.getElementById('reports-notice');
-  if (!banner) return;
-  if (!text) {
-    banner.style.display = 'none';
-    return;
-  }
-  banner.textContent = text;
-  banner.style.display = 'block';
 }
 
 function setupTabs(role) {
@@ -89,6 +78,14 @@ function setupActions(token) {
     fetchAuditLogs(token);
   });
 
+  document.getElementById('audit-category')?.addEventListener('change', applyAuditFilters);
+  document.getElementById('audit-search')?.addEventListener('input', applyAuditFilters);
+
+  document.getElementById('sms-dispatch-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await handleSendSms(token);
+  });
+
   document.getElementById('export-csv-btn')?.addEventListener('click', exportCsv);
 
   document.getElementById('print-report-btn')?.addEventListener('click', () => {
@@ -123,6 +120,29 @@ async function populateBenefitFilter(token) {
   }
 }
 
+async function populateSeniorDropdown(token) {
+  const select = document.getElementById('sms-senior-select');
+  if (!select) return;
+
+  try {
+    const res = await fetch(`${REPORTS_API}/seniors`, { headers: getAuthHeaders(token) });
+    if (!res.ok) return;
+
+    const payload = await res.json();
+    const seniors = Array.isArray(payload) ? payload : payload.seniors || payload.data || [];
+
+    seniors.forEach((s) => {
+      const opt = document.createElement('option');
+      opt.value = s.senior_id;
+      const phoneLabel = s.contact_number ? s.contact_number : 'No Contact #';
+      opt.textContent = `${s.osca_id} — ${s.first_name} ${s.last_name} (${phoneLabel})`;
+      select.appendChild(opt);
+    });
+  } catch (err) {
+    console.warn('Senior dropdown load skipped:', err);
+  }
+}
+
 async function fetchDisbursements(token) {
   const tbody = document.getElementById('disbursement-tbody');
   const benefitVal = document.getElementById('filter-benefit')?.value || '';
@@ -130,49 +150,26 @@ async function fetchDisbursements(token) {
   const searchVal = document.getElementById('filter-search')?.value.trim() || '';
 
   const params = new URLSearchParams();
-  if (benefitVal) params.set('benefit_id', benefitVal);
   if (stageVal) params.set('stage', stageVal);
   if (searchVal) params.set('search', searchVal);
 
   try {
-    let res = await fetch(`${REPORTS_API}/reports/disbursements?${params.toString()}`, {
+    const res = await fetch(`${REPORTS_API}/claims?${params.toString()}`, {
       headers: getAuthHeaders(token)
     });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-    let rows = [];
-    if (res.ok) {
-      setNotice('');
-      const data = await res.json();
-      rows = Array.isArray(data) ? data : data.records || data.disbursements || data.data || [];
-    } else if (res.status === 404) {
-      // Live Neon fallback via /api/claims until /api/reports/disbursements is added
-      const fallbackParams = new URLSearchParams();
-      if (stageVal) fallbackParams.set('stage', stageVal);
-      if (searchVal) fallbackParams.set('search', searchVal);
+    const json = await res.json();
+    let rows = Array.isArray(json) ? json : json.claims || json.data || [];
 
-      const fallbackRes = await fetch(`${REPORTS_API}/claims?${fallbackParams.toString()}`, {
-        headers: getAuthHeaders(token)
-      });
-      if (!fallbackRes.ok) throw new Error('Failed to load live claims');
-
-      const fallbackJson = await fallbackRes.json();
-      rows = Array.isArray(fallbackJson)
-        ? fallbackJson
-        : fallbackJson.claims || fallbackJson.data || [];
-
-      if (benefitVal) {
-        rows = rows.filter(
-          (r) =>
-            String(r.benefit_id || '') === String(benefitVal) ||
-            String(r.benefit_name || r.program_name || r.title || '')
-              .toLowerCase()
-              .includes(String(benefitVal).toLowerCase())
-        );
-      }
-
-      setNotice('Live Claims Feed: Showing live Neon records from /api/claims.');
-    } else {
-      throw new Error(`HTTP ${res.status}`);
+    if (benefitVal) {
+      rows = rows.filter(
+        (r) =>
+          String(r.benefit_id || '') === String(benefitVal) ||
+          String(r.benefit_name || r.program_name || r.title || '')
+            .toLowerCase()
+            .includes(String(benefitVal).toLowerCase())
+      );
     }
 
     disbursementRows = rows;
@@ -181,7 +178,7 @@ async function fetchDisbursements(token) {
   } catch (err) {
     console.error('Disbursement report error:', err);
     if (tbody) {
-      tbody.innerHTML = `<tr><td colspan="7">Error loading disbursement data. Verify the Express server is running on port 5000.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7">Error loading disbursement data. Verify Express server is running on port 5000.</td></tr>`;
     }
   }
 }
@@ -260,73 +257,142 @@ function renderDisbursementRows(rows) {
 
 async function fetchAuditLogs(token) {
   const tbody = document.getElementById('audit-tbody');
-  const category = document.getElementById('audit-category')?.value || '';
-  const search = document.getElementById('audit-search')?.value.trim() || '';
-
-  const params = new URLSearchParams();
-  if (category) params.set('category', category);
-  if (search) params.set('search', search);
 
   try {
-    const res = await fetch(`${REPORTS_API}/reports/audit-logs?${params.toString()}`, {
+    const res = await fetch(`${REPORTS_API}/sms/audit-logs`, {
       headers: getAuthHeaders(token)
     });
 
-    if (res.status === 404) {
-      auditRows = [];
-      document.getElementById('audit-count').textContent = 'Awaiting /api/reports/audit-logs';
-      tbody.innerHTML = `<tr><td colspan="5">Ready for Week 7 backend endpoint <code>GET /api/reports/audit-logs</code> (<code>sms_and_audit_logs</code> table).</td></tr>`;
-      return;
-    }
-
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const payload = await res.json();
-    const logs = Array.isArray(payload) ? payload : payload.logs || payload.data || [];
-
-    auditRows = logs;
-    document.getElementById('audit-count').textContent = `${logs.length} ${logs.length === 1 ? 'log' : 'logs'}`;
-
-    if (!logs.length) {
-      tbody.innerHTML = `<tr><td colspan="5">No audit or SMS notification logs found.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = logs
-      .map((l) => {
-        const ts = l.created_at || l.timestamp
-          ? new Date(l.created_at || l.timestamp).toLocaleString('en-PH')
-          : '—';
-        const action = escapeHtml(l.action_type || l.event_type || l.action || 'LOG_EVENT');
-        const actor = escapeHtml(l.performed_by || l.recipient_phone || l.username || 'System');
-        const msg = escapeHtml(l.details || l.sms_message || l.message || '—');
-        const status = String(l.status || l.sms_status || 'LOGGED').toUpperCase();
-        const badgeStyle =
-          status === 'FAILED' || status === 'SKIPPED'
-            ? 'background:#fee2e2; color:#991b1b;'
-            : 'background:#dcfce7; color:#166534;';
-
-        return `
-          <tr>
-            <td>${ts}</td>
-            <td><strong>${action}</strong></td>
-            <td>${actor}</td>
-            <td>${msg}</td>
-            <td><span class="role-badge" style="${badgeStyle}">${escapeHtml(status)}</span></td>
-          </tr>
-        `;
-      })
-      .join('');
+    allAuditRows = Array.isArray(payload) ? payload : payload.logs || payload.data || [];
+    applyAuditFilters();
   } catch (err) {
     console.error('Audit logs error:', err);
     if (tbody) {
-      tbody.innerHTML = `<tr><td colspan="5">Unable to load audit logs.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5">Unable to load audit logs. Verify Express server is running on port 5000.</td></tr>`;
+    }
+  }
+}
+
+function applyAuditFilters() {
+  const category = document.getElementById('audit-category')?.value || '';
+  const q = (document.getElementById('audit-search')?.value || '').trim().toLowerCase();
+
+  filteredAuditRows = allAuditRows.filter((l) => {
+    const action = String(l.action_type || '').toUpperCase();
+    const matchesCat = !category || action.includes(category);
+    const haystack = [
+      l.action_type,
+      l.details,
+      l.osca_id,
+      l.first_name,
+      l.last_name,
+      l.actor_name,
+      l.actor_role
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    return matchesCat && (!q || haystack.includes(q));
+  });
+
+  renderAuditRows(filteredAuditRows);
+}
+
+function renderAuditRows(logs) {
+  const tbody = document.getElementById('audit-tbody');
+  if (!tbody) return;
+
+  document.getElementById('audit-count').textContent = `${logs.length} ${logs.length === 1 ? 'log' : 'logs'}`;
+
+  if (!logs.length) {
+    tbody.innerHTML = `<tr><td colspan="5">No audit or SMS notification logs match the selected filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = logs
+    .map((l) => {
+      const ts = l.created_at ? new Date(l.created_at).toLocaleString('en-PH') : '—';
+      const action = String(l.action_type || 'LOG_EVENT').toUpperCase();
+
+      const actorPart = l.actor_name ? `${l.actor_name} (${l.actor_role || 'Staff'})` : 'System';
+      const seniorPart = l.osca_id
+        ? ` → ${l.osca_id} (${`${l.first_name || ''} ${l.last_name || ''}`.trim()})`
+        : '';
+      const actorDisplay = escapeHtml(`${actorPart}${seniorPart}`);
+
+      const details = escapeHtml(l.details || '—');
+
+      let statusText = 'LOGGED';
+      let badgeStyle = 'background:#dbeafe; color:#1e40af;';
+      if (action === 'SMS_SKIPPED' || action.includes('FAIL') || action.includes('BLOCK')) {
+        statusText = action === 'SMS_SKIPPED' ? 'SKIPPED' : 'WARNING';
+        badgeStyle = 'background:#fee2e2; color:#991b1b;';
+      } else if (action === 'SMS_SENT' || action.includes('RELEASED')) {
+        statusText = action === 'SMS_SENT' ? 'SENT' : 'COMPLETED';
+        badgeStyle = 'background:#dcfce7; color:#166534;';
+      }
+
+      return `
+        <tr>
+          <td>${ts}</td>
+          <td><strong>${escapeHtml(action)}</strong></td>
+          <td>${actorDisplay}</td>
+          <td>${details}</td>
+          <td><span class="role-badge" style="${badgeStyle}">${statusText}</span></td>
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+async function handleSendSms(token) {
+  const seniorId = document.getElementById('sms-senior-select')?.value;
+  const alertCategory = document.getElementById('sms-category-select')?.value || 'MILESTONE_ALERT';
+  const message = document.getElementById('sms-message-input')?.value.trim();
+  const feedback = document.getElementById('sms-send-feedback');
+
+  if (!seniorId || !message) return;
+
+  try {
+    const res = await fetch(`${REPORTS_API}/sms/send`, {
+      method: 'POST',
+      headers: getAuthHeaders(token),
+      body: JSON.stringify({
+        senior_id: Number(seniorId),
+        message,
+        alert_category: alertCategory
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (feedback) {
+      feedback.style.display = 'block';
+      if (res.ok) {
+        feedback.style.color = '#166534';
+        feedback.textContent = `${data.message || 'SMS processed.'} (${data.result?.status || 'Logged to sms_and_audit_logs'})`;
+      } else {
+        feedback.style.color = '#991b1b';
+        feedback.textContent = data.error || 'Failed to dispatch SMS alert.';
+      }
+    }
+
+    await fetchAuditLogs(token);
+  } catch (err) {
+    console.error('Send SMS error:', err);
+    if (feedback) {
+      feedback.style.display = 'block';
+      feedback.style.color = '#991b1b';
+      feedback.textContent = 'Network error while dispatching SMS alert.';
     }
   }
 }
 
 function exportCsv() {
   const isAudit = currentTab === 'audit';
-  const dataset = isAudit ? auditRows : disbursementRows;
+  const dataset = isAudit ? filteredAuditRows : disbursementRows;
 
   if (!dataset.length) {
     alert('No records available to export.');
@@ -334,16 +400,17 @@ function exportCsv() {
   }
 
   const headers = isAudit
-    ? ['Timestamp', 'Action / Event', 'Actor / Recipient', 'Details / SMS Message', 'Status']
+    ? ['Timestamp', 'Action / Event', 'Actor', 'Target OSCA ID', 'Senior Name', 'Details']
     : ['OSCA ID', 'Senior Citizen', 'Benefit Program', 'Year', 'Amount (PHP)', 'Stage', 'Release Date'];
 
   const rows = isAudit
     ? dataset.map((l) => [
-        l.created_at || l.timestamp || '',
-        l.action_type || l.event_type || l.action || '',
-        l.performed_by || l.recipient_phone || l.username || 'System',
-        l.details || l.sms_message || l.message || '',
-        l.status || l.sms_status || 'LOGGED'
+        l.created_at || '',
+        l.action_type || '',
+        l.actor_name || 'System',
+        l.osca_id || '',
+        `${l.first_name || ''} ${l.last_name || ''}`.trim(),
+        l.details || ''
       ])
     : dataset.map((r) => [
         r.osca_id || '',
