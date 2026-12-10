@@ -1,7 +1,9 @@
+const { sendSeniorSms } = require('../utils/smsService');
 const express = require('express');
 const pool = require('../config/db');
 const { decrypt } = require('../utils/encryption');
 const { authenticateToken, authorizeRoles } = require('../middleware/rbac');
+
 
 const router = express.Router();
 
@@ -128,7 +130,7 @@ router.post(
       const cycleBenefit = benefitRes.rows[0];
 
       const activeSeniorsRes = await client.query(
-        `SELECT senior_id, osca_id, first_name, last_name, birthdate_encrypted
+        `SELECT senior_id, osca_id, first_name, last_name, birthdate_encrypted, contact_number
          FROM senior_citizens
          WHERE status = 'ACTIVE'`
       );
@@ -169,7 +171,20 @@ router.post(
             osca_id: senior.osca_id,
             full_name: `${senior.first_name} ${senior.last_name}`
           });
-        }
+
+          // 👇 PASTE IT RIGHT HERE (between line 173 and line 174)
+          const smsMsg = `Brgy. Sampaloc II Senior Benefits: Good day ${senior.first_name} ${senior.last_name} (${senior.osca_id}), your ₱${Number(cycleBenefit.amount).toLocaleString()} ${cycleTitle} is ready for release on ${scheduleDate} at ${release_venue}.`;
+
+          await sendSeniorSms({
+            dbClient: client,
+            userId: req.user.user_id,
+            seniorId: senior.senior_id,
+            claimId: insertClaim.rows[0].claim_id,
+            contactNumber: senior.contact_number,
+            message: smsMsg,
+            alertCategory: cycleBenefit.milestone_age ? 'MILESTONE_ALERT' : 'PAYOUT_SCHEDULE'
+          });
+        } 
       }
 
       await client.query(
