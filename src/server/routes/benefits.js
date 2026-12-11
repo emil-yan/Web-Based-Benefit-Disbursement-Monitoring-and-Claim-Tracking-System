@@ -3,7 +3,6 @@ const express = require('express');
 const pool = require('../config/db');
 const { decrypt } = require('../utils/encryption');
 const { authenticateToken, authorizeRoles } = require('../middleware/rbac');
-const { sendSeniorSms } = require('../utils/smsService');
 
 const router = express.Router();
 
