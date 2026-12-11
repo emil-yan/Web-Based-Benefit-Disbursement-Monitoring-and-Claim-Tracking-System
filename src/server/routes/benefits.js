@@ -4,8 +4,8 @@ const pool = require('../config/db');
 const { decrypt } = require('../utils/encryption');
 const { authenticateToken, authorizeRoles } = require('../middleware/rbac');
 
-
 const router = express.Router();
+
 
 function calculateAgeForYear(birthdateStr, targetYear) {
   if (!birthdateStr) return null;
@@ -166,24 +166,23 @@ router.post(
         );
 
         if (insertClaim.rows.length > 0) {
-          generatedClaims.push({
-            ...insertClaim.rows[0],
-            osca_id: senior.osca_id,
-            full_name: `${senior.first_name} ${senior.last_name}`
-          });
+            generatedClaims.push({
+              ...insertClaim.rows[0],
+              osca_id: senior.osca_id,
+              full_name: `${senior.first_name} ${senior.last_name}`
+            });
 
-          // 👇 PASTE IT RIGHT HERE (between line 173 and line 174)
-          const smsMsg = `Brgy. Sampaloc II Senior Benefits: Good day ${senior.first_name} ${senior.last_name} (${senior.osca_id}), your ₱${Number(cycleBenefit.amount).toLocaleString()} ${cycleTitle} is ready for release on ${scheduleDate} at ${release_venue}.`;
+            const smsMsg = `Brgy. Sampaloc II Senior Benefits: Good day ${senior.first_name} ${senior.last_name} (${senior.osca_id}), your ₱${Number(cycleBenefit.amount).toLocaleString()} ${cycleTitle} is ready for release on ${scheduleDate} at ${release_venue}.`;
 
           await sendSeniorSms({
-            dbClient: client,
-            userId: req.user.user_id,
-            seniorId: senior.senior_id,
-            claimId: insertClaim.rows[0].claim_id,
-            contactNumber: senior.contact_number,
-            message: smsMsg,
-            alertCategory: cycleBenefit.milestone_age ? 'MILESTONE_ALERT' : 'PAYOUT_SCHEDULE'
-          });
+          dbClient: client,
+          userId: req.user.user_id,
+          seniorId: senior.senior_id,
+          claimId: insertClaim.rows[0].claim_id,
+          contactNumber: senior.contact_number,
+          message: smsMsg,
+          alertCategory: cycleBenefit.milestone_age ? 'MILESTONE_ALERT' : 'PAYOUT_SCHEDULE'
+           });
         } 
       }
 
