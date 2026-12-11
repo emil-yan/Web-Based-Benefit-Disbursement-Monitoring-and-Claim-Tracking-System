@@ -1,4 +1,4 @@
-# Web-Based Benefit Disbursement Monitoring and Claim Tracking System
+ Web-Based Benefit Disbursement Monitoring and Claim Tracking System
 **Office of the Senior Citizens Affairs (OSCA) — Barangay Sampaloc II, City of Dasmariñas, Cavite**
 
 A full-stack web application built for **Software Engineering 2** to digitize senior citizen masterlist registration, automate **Republic Act No. 11982** (Expanded Centenarians Act) milestone and local LGU benefit cycle tagging, enforce **Republic Act No. 10173** (Data Privacy Act) birthdate encryption, prevent duplicate payouts, and dispatch **Semaphore API v4** SMS notifications with full audit trail logging.
